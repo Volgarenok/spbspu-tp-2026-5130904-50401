@@ -177,8 +177,14 @@ namespace kondrat
 
     in >> DelimiterIO{ '(' } >> DelimiterIO{ ':' };
 
-    while (in && in.peek() != ')')
+    while (in)
     {
+      in >> std::ws;
+
+      if (in.peek() == ')')
+      {
+        break;
+      }
       std::string key;
       in >> key;
 
