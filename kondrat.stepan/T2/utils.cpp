@@ -111,6 +111,14 @@ namespace kondrat
       return in;
     }
 
+    if (token[token.size() - 1] != ':')
+    {
+      in.setstate(std::ios::failbit);
+      return in;
+    }
+
+    token.pop_back();
+
     unsigned long long value = 0;
 
     for (size_t i = 2; i < token.size(); ++i)
