@@ -242,7 +242,7 @@ namespace kondrat
 
     if (lhs.key2 != rhs.key2)
     {
-      return lhs.key1 < rhs.key2;
+      return lhs.key2 < rhs.key2;
     }
 
     return lhs.key3.size() < rhs.key3.size();
