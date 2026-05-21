@@ -91,39 +91,25 @@ namespace kondrat
       return in;
     }
 
-    std::string token;
-    in >> token;
+    char zero = '\0';
+    char x = '\0';
 
-    if (!in)
-    {
-      return in;
-    }
+    in >> zero >> x;
 
-    if (token.size() < 3)
+    if (!in || zero != '0' || (x != 'x' && x != 'X'))
     {
       in.setstate(std::ios::failbit);
       return in;
     }
-
-    if (token[0] != '0' || (token[1] != 'x' && token[1] != 'X'))
-    {
-      in.setstate(std::ios::failbit);
-      return in;
-    }
-
-    if (token[token.size() - 1] != ':')
-    {
-      in.setstate(std::ios::failbit);
-      return in;
-    }
-
-    token.pop_back();
 
     unsigned long long value = 0;
+    bool hasDigit = false;
 
-    for (size_t i = 2; i < token.size(); ++i)
+    while (in && in.peek() != ':')
     {
-      char c = token[i];
+      char c = '\0';
+      in >> c;
+
       unsigned digit = 0;
 
       if (c >= '0' && c <= '9')
@@ -144,7 +130,14 @@ namespace kondrat
         return in;
       }
 
+      hasDigit = true;
       value = value * 16 + digit;
+    }
+
+    if (!hasDigit)
+    {
+      in.setstate(std::ios::failbit);
+      return in;
     }
 
     dest.ref = value;
@@ -200,7 +193,7 @@ namespace kondrat
       }
       else if (key == "key2")
       {
-        in >> UllHexIO{ input.key2 };
+        in >> UllHexIO{ input.key2 } >> DelimiterIO{ ':' };
         gotKey2 = true;
       }
       else if (key == "key3")
