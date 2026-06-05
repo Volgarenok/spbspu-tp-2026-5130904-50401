@@ -1,4 +1,7 @@
+#include <algorithm>
 #include <cstddef>
+#include <functional>
+#include <iterator>
 #include <limits>
 
 #include "io.hpp"
@@ -56,22 +59,13 @@ namespace kondrat
     return in;
   }
 
-  void readPoints(std::istream & in, std::vector< Point > & points, size_t count)
+  Point checkNextSymbol(std::istream & in, const Point & point)
   {
-    if (count == 0)
+    if (in.peek() == '\n')
     {
-      return;
+      in.setstate(std::ios::eofbit);
     }
-
-    Point point{ 0, 0 };
-    if (!(in >> point))
-    {
-      in.setstate(std::ios::failbit);
-      return;
-    }
-
-    points.push_back(point);
-    readPoints(in, points, count - 1);
+    return point;
   }
 
   std::istream & operator>>(std::istream & in, Polygon & dest)
@@ -92,15 +86,18 @@ namespace kondrat
     }
 
     Polygon input{};
-    input.points.reserve(count);
-    readPoints(in, input.points, count);
+    using iit_t = std::istream_iterator< Point >;
+    std::transform(iit_t{ in }, iit_t{}, std::back_inserter(input.points),
+                    std::bind(checkNextSymbol, std::ref(in), std::placeholders::_1));
 
-    if (in && input.points.size() == count)
+    if (input.points.size() == count && in.eof())
     {
+      in.clear();
       dest = input;
     }
     else
     {
+      in.clear();
       in.setstate(std::ios::failbit);
     }
     return in;
